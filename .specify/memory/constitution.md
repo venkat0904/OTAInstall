@@ -1,50 +1,42 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version: 1.0.0 -> 1.1.0
+- Principles Defined:
+  - Added VI. Living Documentation
+- Templates Status: ✅ All templates generic/compatible
+-->
+# OTAInstall Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Zero Backend Dependency
+The solution must rely exclusively on HTML, CSS, and Client-side JavaScript. No server-side logic (Node.js, PHP, Python, etc.) is permitted for the core functionality. It must be deployable to any static file host (S3, GitHub Pages, Apache/Nginx static dir) or even run locally.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Configuration over Code
+Project-specific details (app name, bundle ID, version, IPA/APK paths) must be decoupled from the core logic. Use a configuration file (e.g., `config.json` or `manifest.json`) or URL parameters to drive the display, allowing the same codebase to serve different apps without code changes.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Universal OTA Compatibility
+Must generate correct `itms-services://` manifests dynamically for iOS and provide direct download links for Android. The UI must handle platform detection or provide clear choices for the user.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Minimal Footprint
+Codebase should remain small and portable. Dependencies should be avoided unless absolutely necessary. Vanilla JS is preferred over heavy frameworks to ensure immediate utility and ease of inspection/modification.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Simplicity
+Keep it simple. YAGNI (You Aren't Gonna Need It). The interface should immediately present installation options upon load with no complex navigation.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Living Documentation (NON-NEGOTIABLE)
+Documentation is a first-class citizen. Features and changes are not considered complete unless all associated design artifacts (spec.md, plan.md, tasks.md, README.md) are updated to reflect the current state of the implementation. Stale documentation is technical debt.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Technology Constraints
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Strictly HTML5, CSS3, and ES6+ JavaScript. No build steps (like Webpack/Vite) should be required for basic usage if possible, or they should be optional/extremely simple. HTTPS is required for iOS OTA installation (managed by host).
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Deployment
+
+Deployment is effectively "copy files to web server". No containerization or backend process management required.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices. Amendments require a documented pull request and approval from project maintainers. Versioning follows Semantic Versioning 2.0.0.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.1.0 | **Ratified**: 2025-12-30 | **Last Amended**: 2025-12-30

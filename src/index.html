@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTA Install</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        @media (max-width: 360px) {
+            .container {
+                padding: 20px;
+            }
+        }
+        .app-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            object-fit: cover;
+            background-color: #f2f2f7;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .app-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            line-height: 1.2;
+        }
+        .app-version {
+            color: #86868b;
+            font-size: 15px;
+            margin-bottom: 28px;
+        }
+        .install-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 17px;
+            text-align: center;
+            transition: transform 0.1s, opacity 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+        .install-btn:active {
+            transform: scale(0.98);
+        }
+        .btn-ios {
+            background-color: #007aff;
+            color: white;
+        }
+        .btn-android {
+            background-color: #34a853;
+            color: white;
+        }
+        .error-message {
+            color: #d70015;
+            background-color: #fff2f2;
+            border: 1px solid #ffb3b3;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+            text-align: left;
+        }
+        .warning-message {
+            color: #8a6d3b;
+            background-color: #fcf8e3;
+            border: 1px solid #faebcc;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+            text-align: left;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #1d1d1f;
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-input:focus {
+            border-color: #007aff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+        }
+        .secondary-btn {
+            background-color: #e5e5ea;
+            color: #1d1d1f;
+            margin-top: 10px;
+        }
+        .generator-box {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app-container">
+        <!-- Install UI -->
+        <div id="install-view">
+            <img id="app-icon" class="app-icon" src="assets/placeholder.png" alt="App Icon" style="display: none;">
+            <div id="icon-placeholder" class="app-icon" style="display: flex; align-items: center; justify-content: center; font-size: 32px; color: #888;">📱</div>
+            
+            <h1 id="app-name" class="app-name">Loading...</h1>
+            <div id="app-version" class="app-version"></div>
+
+            <div id="error-box" class="error-message"></div>
+            <div id="warning-box" class="warning-message"></div>
+
+            <div id="actions-container"></div>
+        </div>
+
+        <!-- Generator UI -->
+        <div id="generator-view" class="generator-box">
+            <h2 class="app-name">Generate Link</h2>
+            <p class="app-version">Enter build details to generate an install link.</p>
+
+            <div class="form-group">
+                <label class="form-label" for="gen-base-url">Nexus Group URL</label>
+                <input type="url" id="gen-base-url" class="form-input" value="https://nexus.barcapint.com/nexus/content/groups/barclays-restricted-group/com/barclays/mobile/client/builds">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="gen-platform">Platform</label>
+                <select id="gen-platform" class="form-input">
+                    <option value="iOS">iOS</option>
+                    <option value="Android">Android</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="gen-name">App Name (Artifact ID)</label>
+                <input type="text" id="gen-name" class="form-input" placeholder="e.g. MyFieldApp">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="gen-version">Version</label>
+                <input type="text" id="gen-version" class="form-input" placeholder="e.g. 1.0.0">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="gen-classifier">Classifier (Optional)</label>
+                <input type="text" id="gen-classifier" class="form-input" placeholder="e.g. appstore, enterprise">
+            </div>
+
+            <button onclick="generateAndLoad()" class="install-btn btn-ios">Generate & Load</button>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const config = {
+            name: '',
+            version: '',
+            classifier: '',
+            bundleId: '',
+            ios: { ipaUrl: '', manifestUrl: '' },
+            android: { apkUrl: '' },
+            iconUrl: ''
+        };
+
+        // DOM Elements
+        const els = {
+            installView: document.getElementById('install-view'),
+            generatorView: document.getElementById('generator-view'),
+            
+            appName: document.getElementById('app-name'),
+            appVersion: document.getElementById('app-version'),
+            appIcon: document.getElementById('app-icon'),
+            iconPlaceholder: document.getElementById('icon-placeholder'),
+            
+            errorBox: document.getElementById('error-box'),
+            warningBox: document.getElementById('warning-box'),
+            actionsContainer: document.getElementById('actions-container'),
+
+            genBaseUrl: document.getElementById('gen-base-url'),
+            genPlatform: document.getElementById('gen-platform'),
+            genName: document.getElementById('gen-name'),
+            genVersion: document.getElementById('gen-version'),
+            genClassifier: document.getElementById('gen-classifier')
+        };
+
+        /**
+         * Safe text setting to prevent XSS
+         */
+        function setText(element, text) {
+            if (element) element.textContent = text || '';
+        }
+
+        /**
+         * Validate Protocol (must be http/https)
+         */
+        function isValidUrl(string) {
+            if (!string) return false;
+            try {
+                const url = new URL(string);
+                return url.protocol === "http:" || url.protocol === "https:";
+            } catch (_) {
+                return false;
+            }
+        }
+
+        /**
+         * Parse URL Parameters into Config Object
+         */
+        function parseUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            
+            // 1. Extract raw params
+            if (params.has('name')) config.name = params.get('name');
+            if (params.has('version')) config.version = params.get('version');
+            if (params.has('classifier')) config.classifier = params.get('classifier');
+            if (params.has('bundleId')) config.bundleId = params.get('bundleId');
+            if (params.has('iconUrl')) config.iconUrl = params.get('iconUrl');
+
+            if (params.has('ipaUrl')) config.ios.ipaUrl = params.get('ipaUrl');
+            if (params.has('manifestUrl')) config.ios.manifestUrl = params.get('manifestUrl');
+            if (params.has('apkUrl')) config.android.apkUrl = params.get('apkUrl');
+
+            // 2. Validate availability of core artifacts
+            if (validateConfig(true)) {
+                // If valid, show install view
+                els.installView.style.display = 'block';
+                els.generatorView.style.display = 'none';
+                return true;
+            } else {
+                // If invalid/missing, show generator
+                showGenerator();
+                return false;
+            }
+        }
+
+        /**
+         * Validate Config completeness
+         * @param {boolean} silent - if true, returns false instead of showing error UI
+         */
+        function validateConfig(silent = false) {
+            const warnings = [];
+
+            const iosUrl = config.ios.manifestUrl;
+            if (iosUrl && !isValidUrl(iosUrl)) warnings.push("Invalid iOS URL");
+            
+            const androidUrl = config.android.apkUrl;
+            if (androidUrl && !isValidUrl(androidUrl)) warnings.push("Invalid Android URL");
+
+            const hasValidIos = iosUrl && isValidUrl(iosUrl);
+            const hasValidAndroid = androidUrl && isValidUrl(androidUrl);
+
+            // Critical Error check
+            if (!hasValidIos && !hasValidAndroid) {
+                if (!silent) {
+                    showError("No valid build artifacts found.");
+                }
+                return false;
+            }
+
+            if (warnings.length > 0 && !silent) {
+                showWarning("Warning: " + warnings.join(", "));
+            }
+            return true;
+        }
+
+        function showError(msg) {
+            els.errorBox.textContent = msg;
+            els.errorBox.style.display = 'block';
+            els.warningBox.style.display = 'none';
+            els.actionsContainer.style.display = 'none';
+        }
+
+        function showWarning(msg) {
+            els.warningBox.textContent = msg;
+            els.warningBox.style.display = 'block';
+            els.errorBox.style.display = 'none';
+            els.actionsContainer.style.display = 'block';
+        }
+
+        // --- Generator Logic ---
+
+        function showGenerator() {
+            els.installView.style.display = 'none';
+            els.generatorView.style.display = 'block';
+
+            // Load saved Base URL (if different from default)
+            const savedUrl = localStorage.getItem('nexusBaseUrl');
+            if (savedUrl) els.genBaseUrl.value = savedUrl;
+        }
+
+        function generateAndLoad() {
+            let baseUrl = els.genBaseUrl.value.replace(/\/$/, ''); // strip trailing slash
+            const platform = els.genPlatform.value; // iOS or Android
+            const name = els.genName.value;
+            const version = els.genVersion.value;
+            const classifier = els.genClassifier.value;
+
+            if (!baseUrl || !name || !version) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            // Save Base URL preference
+            localStorage.setItem('nexusBaseUrl', baseUrl);
+
+            // Construct Platform Base: BaseUrl / Platform / Name / Version
+            const artifactBase = `${baseUrl}/${platform}/${name}/${version}`;
+            
+            // Maven Format Filename: Name-Version[-Classifier].ext
+            let filename = `${name}-${version}`;
+            if (classifier) {
+                filename += `-${classifier}`;
+            }
+
+            const params = new URLSearchParams();
+            params.set('name', name);
+            params.set('version', version);
+            if (classifier) params.set('classifier', classifier);
+
+            if (platform === 'iOS') {
+                params.set('manifestUrl', `${artifactBase}/manifest.plist`);
+                params.set('ipaUrl', `${artifactBase}/${filename}.ipa`);
+            } else {
+                params.set('apkUrl', `${artifactBase}/${filename}.apk`);
+            }
+            
+            params.set('iconUrl', `${artifactBase}/icon.png`);
+
+            const newUrl = `${window.location.pathname}?${params.toString()}`;
+            window.history.pushState({path: newUrl}, '', newUrl);
+
+            // Reset config
+            config.name = ''; config.version = ''; config.classifier = ''; config.ios.manifestUrl = ''; config.android.apkUrl = '';
+            
+            if (parseUrlParams()) {
+                render();
+            }
+        }
+
+        /**
+         * Detect Platform
+         */
+        function detectPlatform() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+                return 'ios';
+            }
+            if (/android/i.test(ua)) {
+                return 'android';
+            }
+            return 'desktop';
+        }
+
+        function render() {
+            // Render Metadata
+            setText(els.appName, config.name);
+            
+            let versionText = config.version ? `v${config.version}` : '';
+            if (config.classifier) {
+                versionText += ` (${config.classifier})`;
+            }
+            setText(els.appVersion, versionText);
+            
+            // Icon Handling
+            if (config.iconUrl && isValidUrl(config.iconUrl)) {
+                els.appIcon.src = config.iconUrl;
+                els.appIcon.style.display = 'block';
+                els.iconPlaceholder.style.display = 'none';
+                
+                // Set Favicon
+                let link = document.querySelector("link[rel~='icon']");
+                if (!link) {
+                    link = document.createElement('link');
+                    link.rel = 'icon';
+                    document.getElementsByTagName('head')[0].appendChild(link);
+                }
+                link.href = config.iconUrl;
+            } else {
+                // Fallback to placeholder
+                els.appIcon.style.display = 'none';
+                els.iconPlaceholder.style.display = 'flex';
+            }
+
+            // Render Actions
+            els.actionsContainer.innerHTML = ''; // Clear existing
+            
+            const platform = detectPlatform();
+            const btns = [];
+
+            // iOS Button
+            if (config.ios.manifestUrl && isValidUrl(config.ios.manifestUrl)) {
+                const btn = document.createElement('a');
+                btn.className = 'install-btn btn-ios';
+                btn.textContent = 'Install for iOS';
+                const itmsUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(config.ios.manifestUrl)}`;
+                btn.href = itmsUrl;
+                btn.dataset.platform = 'ios';
+                btns.push(btn);
+            }
+
+            // Android Button
+            if (config.android.apkUrl && isValidUrl(config.android.apkUrl)) {
+                const btn = document.createElement('a');
+                btn.className = 'install-btn btn-android';
+                btn.textContent = 'Download APK (Android)';
+                btn.href = config.android.apkUrl;
+                btn.dataset.platform = 'android';
+                btns.push(btn);
+            }
+
+            let showAll = platform === 'desktop';
+            
+            // Filter visible buttons based on platform match, or show all if desktop
+            const primaryBtn = btns.find(b => b.dataset.platform === platform);
+
+            if (primaryBtn) {
+                els.actionsContainer.appendChild(primaryBtn);
+            } else if (showAll) {
+                btns.forEach(b => els.actionsContainer.appendChild(b));
+            } else {
+                btns.forEach(b => els.actionsContainer.appendChild(b));
+                showAll = true;
+            }
+
+            // Toggle for other platforms
+            if (!showAll && btns.length > 1) {
+                const hiddenBtns = btns.filter(b => b !== primaryBtn);
+                const toggleLink = document.createElement('a');
+                toggleLink.textContent = 'Show all platforms';
+                toggleLink.style.display = 'block';
+                toggleLink.style.marginTop = '15px';
+                toggleLink.style.color = '#007aff';
+                toggleLink.style.fontSize = '14px';
+                toggleLink.style.cursor = 'pointer';
+                toggleLink.style.textDecoration = 'none';
+                
+                toggleLink.onclick = (e) => {
+                    e.preventDefault();
+                    toggleLink.style.display = 'none';
+                    hiddenBtns.forEach(b => els.actionsContainer.appendChild(b));
+                };
+                
+                els.actionsContainer.appendChild(toggleLink);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (parseUrlParams()) {
+                render();
+            }
+        });
+    </script>
+</body>
+</html>
